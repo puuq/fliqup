@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="288" viewBox="0 0 1160 288">
+<rect width="1160" height="288" rx="30" fill="#14131d"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="64" y="69" font-size="17" font-weight="bold" letter-spacing="5" fill="#89f3c8">QUUP STUDIOS</text>
+<text x="57" y="174" font-size="106" font-weight="bold" letter-spacing="-6" fill="#faf9ff">Fliqup</text>
+<text x="65" y="236" font-size="27" fill="#dedbea">Sort your camera roll one swipe at a time.</text>
+</g>
+<g transform="translate(888,144)">
+<rect x="-89" y="-96" width="151" height="185" rx="20" fill="#ffaaa4" transform="rotate(-23) translate(-28 0)"/>
+<rect x="-82" y="-100" width="161" height="200" rx="20" fill="#b6a2ff" transform="rotate(-6)"/>
+<g transform="rotate(14) translate(37 -12)">
+<rect x="-73" y="-93" width="152" height="190" rx="18" fill="#89f3c8"/>
+<circle cx="32" cy="-46" r="16" fill="#14131d"/>
+<path d="M-56 54L-14 -18L15 19L33 1L63 54Z" fill="#14131d"/>
+</g></g></svg>
