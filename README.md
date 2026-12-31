@@ -14,9 +14,9 @@ Fliqup shows you one photo at a time, newest first. Swipe **right to keep** it o
 
 | Start sorting | Swipe right to keep | Review before trashing |
 | :---: | :---: | :---: |
-| <img src="docs/sort.png" width="260" alt="Photo card with Trash, Keep, Undo and Review buttons"> | <img src="docs/swipe.png" width="260" alt="Swiping right reveals a mint Keep label"> | <img src="docs/grid.png" width="260" alt="A grid of six photos awaiting review"> |
+| <img src="docs/sort.png" width="260" alt="Golden retriever by a mountain lake with Trash, Keep, Undo and Review controls"> | <img src="docs/swipe.png" width="260" alt="Swiping the dog photo right reveals a mint Keep label and the next photo"> | <img src="docs/grid.png" width="260" alt="Six travel photos awaiting review"> |
 
-*Captured on Android 13 with sample artwork.*
+*Captured on Android 13 with AI-generated sample photos.*
 
 ## Get Fliqup
 
