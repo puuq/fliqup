@@ -1,0 +1,30 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install Android 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Test sorting, build and verify the debug APK
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          ./build.sh
+          permissions=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions build/Fliqup-debug.apk)
+          echo "$permissions"
+          if grep -q 'android.permission.INTERNET' <<< "$permissions"; then
+            echo "Fliqup must work without internet access."
+            exit 1
+          fi

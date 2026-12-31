@@ -21,6 +21,14 @@ public class DeckTest {
         d.swipe(false);
         d.swipe(true);
         assert d.current() == null && d.pending.size() == 2;
+        d.restore("b");
+        assert d.pending.size()==1 && d.pending.contains("c");
+        assert d.kept.contains("a") && d.kept.contains("b");
+        d.restore("b");
+        assert d.pending.size()==1;
+        d.restore("c");
+        assert d.pending.isEmpty() && d.kept.size()==3;
+        assert d.current()==null;
         System.out.println("Deck tests passed");
     }
 }

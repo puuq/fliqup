@@ -454,16 +454,43 @@ public class MainActivity extends Activity {
         updateStatus();
 
     }
+    class ReviewTile extends LinearLayout {
+        final ImageView photo;
+
+        ReviewTile() {
+            super(MainActivity.this);
+            setOrientation(VERTICAL);
+            setBackground(rounded(PANEL,14));
+            setClipToOutline(true);
+            photo=new ImageView(MainActivity.this);
+            addView(photo,-1,dp(116));
+
+            LinearLayout action=row();
+            action.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            ImageView arrow=new ImageView(MainActivity.this);
+            arrow.setImageResource(R.drawable.undo);
+            arrow.setColorFilter(MINT);
+            action.addView(arrow,dp(18),dp(18));
+            TextView restore=label("Restore",14,MINT);
+            restore.setTypeface(Typeface.DEFAULT_BOLD);
+            restore.setMinHeight(dp(38));
+            action.addView(restore);
+            addView(action,-1,-2);
+        }
+    }
+
     void review() {
         if (deck.pending.isEmpty()) { show(); return; }
         reviewing=true;
         clear();
         List<String> keys=new ArrayList<>(deck.pending);
-        root.addView(label("Review trash · "+keys.size(),23,WHITE));
-        root.addView(label("Tap a photo to keep it instead.",15,MUTED));
+        TextView title=label("Review trash · "+keys.size(),23,WHITE);
+        title.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        root.addView(title);
+        root.addView(label("Tap Restore to keep a photo.",15,MUTED));
         GridView grid=new GridView(this);
         grid.setNumColumns(GridView.AUTO_FIT);
-        grid.setColumnWidth(dp(104));
+        grid.setColumnWidth(dp(Math.max(104,92*getResources().getConfiguration().fontScale)));
         grid.setPadding(0,dp(10),0,dp(10));
         grid.setHorizontalSpacing(dp(8));
         grid.setVerticalSpacing(dp(8));
@@ -472,24 +499,33 @@ public class MainActivity extends Activity {
             public String getItem(int i) { return keys.get(i); }
             public long getItemId(int i) { return i; }
             public View getView(int i,View old,ViewGroup parent) {
-                ImageView img=old==null ? new ImageView(MainActivity.this) : (ImageView)old;
-                img.setLayoutParams(new AbsListView.LayoutParams(-1,dp(132)));
-                img.setBackground(rounded(PANEL,14));
-                img.setClipToOutline(true);
-                img.setImageDrawable(null);
-                img.setContentDescription("Keep photo "+(i+1));
-                preview(img,getItem(i),420);
-                return img;
+                ReviewTile tile=old==null ? new ReviewTile() : (ReviewTile)old;
+                tile.setContentDescription("Restore photo "+(i+1)+" of "+keys.size());
+                tile.photo.setImageDrawable(null);
+                preview(tile.photo,getItem(i),420);
+                return tile;
             }
         });
-        grid.setOnItemClickListener((p,v,i,id) -> {
-            deck.restore(keys.get(i));
-            review();
-        });
         fill(grid);
-        addAction(button("Move "+keys.size()+" to trash",RED,this::trash));
-        addAction(button(deck.current()==null || keys.size()>=100 ? "Undo last swipe" : "Continue sorting",
-                PANEL,() -> { if (deck.current()==null || keys.size()>=100) undo(); else show(); }));
+        TextView move=button("Move "+keys.size()+" to trash",RED,this::trash);
+        addAction(move);
+        TextView back=button("",PANEL,() -> {
+            if (deck.current()==null || deck.pending.size()>=100) undo();
+            else show();
+        });
+        back.setText(deck.current()==null || keys.size()>=100 ? "Undo last swipe" : "Continue sorting");
+        addAction(back);
+        grid.setOnItemClickListener((p,v,i,id) -> {
+            deck.restore(keys.remove(i));
+            if (keys.isEmpty()) {
+                show();
+                return;
+            }
+            ((BaseAdapter)grid.getAdapter()).notifyDataSetChanged();
+            title.setText("Review trash · "+keys.size());
+            move.setText("Move "+keys.size()+" to trash");
+            if (deck.current()!=null) back.setText("Continue sorting");
+        });
     }
     void trash() {
         if (confirming) return;
