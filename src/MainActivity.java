@@ -20,6 +20,8 @@ public class MainActivity extends Activity {
         MUTED=0xffc0becf, MINT=0xff86f5cb, RED=0xffffa4ad;
     static final int ACCESS=1, TRASH=2;
     final ExecutorService loader = Executors.newFixedThreadPool(2);
+    // Serialize large decodes so the two visible cards never compete for decode memory.
+    final ExecutorService originals = Executors.newSingleThreadExecutor();
     final Deck deck = new Deck();
     LinearLayout root;
     SharedPreferences prefs;
@@ -158,6 +160,7 @@ public class MainActivity extends Activity {
     @Override public void onDestroy() {
         generation++;
         loader.shutdownNow();
+        originals.shutdownNow();
         super.onDestroy();
     }
 
@@ -199,10 +202,87 @@ public class MainActivity extends Activity {
     final android.util.LruCache<String,Bitmap> cache=new android.util.LruCache<String,Bitmap>(16*1024*1024) {
         protected int sizeOf(String key,Bitmap value) { return value.getAllocationByteCount(); }
     };
-    void preview(ImageView image,String key,int size) {
+    // Each card owns its requests. Ignore late results after rotation, undo or a swipe.
+    final class CardPhoto extends ImageView {
+        final String key;
+        Future<?> thumbnail, original;
+        int request;
+        boolean sharp;
+
+        CardPhoto(String key) {
+            super(MainActivity.this);
+            this.key=key;
+            setScaleType(ScaleType.FIT_CENTER);
+            setContentDescription("Current photo");
+        }
+
+        void cancelLoads() {
+            request++;
+            if (thumbnail!=null) thumbnail.cancel(false);
+            if (original!=null) original.cancel(false);
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            cancelLoads();
+            super.onDetachedFromWindow();
+        }
+
+        @Override protected void onSizeChanged(int w,int h,int oldW,int oldH) {
+            super.onSizeChanged(w,h,oldW,oldH);
+            cancelLoads();
+            if (w<=0 || h<=0 || originals.isShutdown()) return;
+            int ticket=request;
+            int token=generation;
+            String id=w+"x"+h+":"+key;
+            Bitmap cached=cache.get(id);
+            if (cached!=null) {
+                sharp=true;
+                setImageBitmap(cached);
+                return;
+            }
+            if (!sharp) {
+                thumbnail=loader.submit(() -> {
+                    try {
+                        Bitmap quick=getContentResolver().loadThumbnail(uri(key),new Size(512,512),null);
+                        runOnUiThread(() -> {
+                            if (ticket==request && token==generation && !sharp) setImageBitmap(quick);
+                        });
+                    } catch (Exception ignored) {
+                        // A missing system thumbnail does not imply the original is unreadable.
+                    }
+                });
+            }
+            original=originals.submit(() -> {
+                try {
+                    ImageDecoder.Source source=ImageDecoder.createSource(getContentResolver(),uri(key));
+                    Bitmap full=ImageDecoder.decodeBitmap(source,(decoder,info,src) -> {
+                        Size size=info.getSize();
+                        PreviewSize target=new PreviewSize(size.getWidth(),size.getHeight(),w,h);
+                        decoder.setTargetSize(target.width,target.height);
+                    });
+                    full.prepareToDraw();
+                    runOnUiThread(() -> {
+                        if (ticket!=request || token!=generation) return;
+                        sharp=true;
+                        cache.put(id,full);
+                        setImageBitmap(full);
+                    });
+                } catch (Exception unavailable) {
+                    // Keep a usable thumbnail if the original is unavailable or unsupported.
+                    runOnUiThread(() -> {
+                        if (ticket==request && token==generation && getDrawable()==null)
+                            setImageResource(android.R.drawable.ic_dialog_alert);
+                    });
+                }
+            });
+        }
+    }
+
+    void reviewThumbnail(ImageView image,String key) {
+        int size=420;
         int token=generation;
         image.setTag(key);
-        image.setScaleType(size==420 ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         String id=size+":"+key;
         Bitmap cached=cache.get(id);
         if (cached!=null) { image.setImageBitmap(cached); return; }
@@ -340,10 +420,7 @@ public class MainActivity extends Activity {
             super(MainActivity.this);
             setBackground(rounded(0xff191a20,22));
             setClipToOutline(true);
-            ImageView photo=new ImageView(MainActivity.this);
-            photo.setContentDescription("Current photo");
-            addView(photo,-1,-1);
-            preview(photo,key,1440);
+            addView(new CardPhoto(key),-1,-1);
             keepBadge=badge("Keep",MINT,Gravity.LEFT,R.drawable.keep);
             trashBadge=badge("Trash",RED,Gravity.RIGHT,R.drawable.trash);
         }
@@ -502,7 +579,7 @@ public class MainActivity extends Activity {
                 ReviewTile tile=old==null ? new ReviewTile() : (ReviewTile)old;
                 tile.setContentDescription("Restore photo "+(i+1)+" of "+keys.size());
                 tile.photo.setImageDrawable(null);
-                preview(tile.photo,getItem(i),420);
+                reviewThumbnail(tile.photo,getItem(i));
                 return tile;
             }
         });

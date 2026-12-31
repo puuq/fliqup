@@ -20,6 +20,7 @@ The script runs [DeckTest](tests/DeckTest.java) with assertions enabled, compile
 | File | Responsibility |
 | --- | --- |
 | [Deck.java](src/Deck.java) | Keep, queue, restore and undo decisions |
+| [PreviewSize.java](src/PreviewSize.java) | Fit original images to the swipe card and limit decode size |
 | [MainActivity.java](src/MainActivity.java) | Photo access, thumbnail loading, swipe gestures, review and Android trash requests |
 | [res/drawable](res/drawable) | Launcher artwork and action icons |
 | [AndroidManifest.xml](AndroidManifest.xml) | Permissions, supported Android versions and app version |

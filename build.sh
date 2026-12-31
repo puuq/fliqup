@@ -8,7 +8,7 @@ export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}$bt:$PATH"
 mkdir -p build
 work=$(mktemp -d build/run.XXXXXXXX)
 trap 'rm -rf "$work"' EXIT
-javac -d "$work/test" src/Deck.java tests/DeckTest.java
+javac -d "$work/test" src/Deck.java src/PreviewSize.java tests/DeckTest.java
 java -ea -cp "$work/test" com.quupstudios.fliqup.DeckTest
 aapt2 compile --dir res -o "$work/res.zip"
 aapt2 link --java "$work" -I "$android" --manifest AndroidManifest.xml -o "$work/app.apk" "$work/res.zip"

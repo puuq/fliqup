@@ -58,6 +58,13 @@ The expected result is `Fliqup.apk: OK`. To check the signing certificate with A
 
 **Already confirmed?** Open your gallery’s Trash or Recently Deleted folder to recover a photo. Availability and retention depend on your device. Fliqup never requests permanent deletion.
 
+<details>
+<summary>Why does a photo sometimes sharpen after it appears?</summary>
+
+Fliqup can show a quick preview while it loads a sharper copy from the original in the background. The next photo loads ahead of your swipe. Small originals and photos Android can only provide as thumbnails may still look soft. Review uses smaller thumbnails to keep the grid lightweight.
+
+</details>
+
 ## Privacy
 
 Fliqup reads photos through Android’s MediaStore and keeps previews in memory. There are no analytics or third-party libraries. The app saves identifiers for kept photos on your phone. Choose **Sort kept photos again** at the end to clear that history.

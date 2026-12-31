@@ -29,6 +29,15 @@ public class DeckTest {
         d.restore("c");
         assert d.pending.isEmpty() && d.kept.size()==3;
         assert d.current()==null;
-        System.out.println("Deck tests passed");
+        PreviewSize portrait = new PreviewSize(3000, 6000, 1000, 1800);
+        assert portrait.width == 900 && portrait.height == 1800;
+        PreviewSize landscape = new PreviewSize(6000, 3000, 1000, 1800);
+        assert landscape.width == 1000 && landscape.height == 500;
+        PreviewSize small = new PreviewSize(120, 180, 1000, 1800);
+        assert small.width == 120 && small.height == 180;
+        PreviewSize large = new PreviewSize(8000, 8000, 4096, 4096);
+        assert large.width == 2000 && large.height == 2000;
+        assert new PreviewSize(1, 60000, 400, 600).width == 1;
+        System.out.println("Deck and preview size tests passed");
     }
 }
