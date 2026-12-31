@@ -11,8 +11,8 @@ trap 'rm -rf "$work"' EXIT
 javac -d "$work/test" src/Deck.java tests/DeckTest.java
 java -ea -cp "$work/test" com.quupstudios.fliqup.DeckTest
 aapt2 compile --dir res -o "$work/res.zip"
-aapt2 link -I "$android" --manifest AndroidManifest.xml -o "$work/app.apk" "$work/res.zip"
-javac -encoding UTF-8 --release 8 -classpath "$android" -d "$work/classes" src/*.java
+aapt2 link --java "$work" -I "$android" --manifest AndroidManifest.xml -o "$work/app.apk" "$work/res.zip"
+javac -encoding UTF-8 --release 8 -classpath "$android" -d "$work/classes" src/*.java "$work/com/quupstudios/fliqup/R.java"
 jar cf "$work/app.jar" -C "$work/classes" .
 d8 --lib "$android" --min-api 30 --output "$work" "$work/app.jar"
 (cd "$work" && zip -q app.apk classes.dex)

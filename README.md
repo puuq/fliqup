@@ -2,9 +2,9 @@
 
 <img src="docs/banner.svg" width="100%" alt="Fliqup — Sort your camera roll one swipe at a time.">
 
-[![Download APK](https://img.shields.io/badge/Download%20APK-89F3C8?style=for-the-badge&logo=android&logoColor=14131D)](https://github.com/puuq/fliqup/releases/latest/download/Fliqup.apk)
-[![Android 11+](https://img.shields.io/badge/Android-11%2B-C6B6FF?style=for-the-badge)](https://github.com/puuq/fliqup/releases)
-[![License MIT](https://img.shields.io/badge/License-MIT-FFA49F?style=for-the-badge)](LICENSE)
+[![Download APK](https://img.shields.io/badge/Download%20APK-86F5CB?style=for-the-badge&logo=android&logoColor=14131D)](https://github.com/puuq/fliqup/releases/latest/download/Fliqup.apk)
+[![Android 11+](https://img.shields.io/badge/Android-11%2B-B4A4FF?style=for-the-badge)](https://github.com/puuq/fliqup/releases)
+[![License MIT](https://img.shields.io/badge/License-MIT-FFA4AD?style=for-the-badge)](LICENSE)
 
 **Free and open source · Works offline · No ads, subscriptions or accounts**
 
